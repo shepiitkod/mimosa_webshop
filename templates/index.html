@@ -23,7 +23,7 @@
         {% include 'includes/header.html' with header_show_cart=True %}
 
         <main id="main-content" tabindex="-1">
-            {# ── 1. Allumer la bougie ─────────────────────────────── #}
+            {# ── 1. Sortie de l’ombre ─────────────────────────────── #}
             <section class="lumiere" data-own-motion aria-labelledby="lumiere-title">
                 <div class="lumiere__media">
                     <div class="lumiere__frame">
@@ -31,8 +31,6 @@
                             {% include 'includes/picture_opt.html' with rel='assets/images/MAIN10' class_name='lumiere__img' w=801 h=1200 sizes='(max-width: 767px) 140vw, 520px' alt='Bougie pivoine allumée sur une pile de livres, branches de cerisier' fetchpriority='high' only %}
                         </div>
                         <span class="lumiere__bloom" aria-hidden="true"></span>
-                        <span class="lumiere__halo" aria-hidden="true"></span>
-                        <span class="lumiere__flame" aria-hidden="true"><span class="lumiere__flame-core"></span></span>
                     </div>
                 </div>
                 <div class="lumiere__veil" aria-hidden="true"></div>
