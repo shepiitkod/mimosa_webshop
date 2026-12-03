@@ -6253,10 +6253,9 @@ footer {
     }
 }
 
-/* Final motion overrides: keep animations subtle and consistent site-wide. */
-html {
-    scroll-behavior: smooth;
-}
+/* Final motion overrides: keep animations subtle and consistent site-wide.
+   Native scrolling everywhere: no smooth scroll-behavior (it slowed every
+   wheel step and fought scroll-linked sections). */
 
 nav ul li a {
     position: relative;

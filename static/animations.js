@@ -11,7 +11,6 @@
  *  - [data-creations]       horizontal showcase pinned to vertical scroll (desktop)
  *  - [data-gestes]          "Fait main à Nîmes" steps swap the picture on scroll
  *  - warm cursor light      desktop with a mouse only
- *  - smooth wheel scrolling desktop with a mouse only
  */
 (function () {
     'use strict';
@@ -364,75 +363,6 @@
         });
     }
 
-    /* ------------------------------------------------------------------
-       Smooth wheel scrolling (mouse devices only). Keyboard, scrollbar,
-       anchors and trackpad momentum keep working natively.
-       ------------------------------------------------------------------ */
-    function canScrollInside(node, deltaY, deltaX) {
-        while (node && node !== document.body && node !== document.documentElement) {
-            if (node.nodeType === 1) {
-                var cs = window.getComputedStyle(node);
-                if (Math.abs(deltaX) > Math.abs(deltaY)) {
-                    if (/(auto|scroll)/.test(cs.overflowX) && node.scrollWidth > node.clientWidth) return true;
-                } else if (/(auto|scroll)/.test(cs.overflowY) && node.scrollHeight > node.clientHeight) {
-                    if ((deltaY < 0 && node.scrollTop > 0) ||
-                        (deltaY > 0 && node.scrollTop + node.clientHeight < node.scrollHeight)) return true;
-                }
-            }
-            node = node.parentNode;
-        }
-        return false;
-    }
-
-    function initSmoothScroll() {
-        if (reduce || !finePointer) return;
-        var target = window.scrollY;
-        var current = window.scrollY;
-        var animating = false;
-
-        function maxScroll() {
-            return document.documentElement.scrollHeight - window.innerHeight;
-        }
-
-        function step() {
-            current += (target - current) * 0.11;
-            if (Math.abs(target - current) < 0.5) {
-                current = target;
-                animating = false;
-            }
-            window.scrollTo(0, current);
-            if (animating) window.requestAnimationFrame(step);
-        }
-
-        window.addEventListener('wheel', function (e) {
-            if (e.ctrlKey || e.defaultPrevented) return;
-            // Pixel-precise trackpads already feel smooth; leave them alone.
-            if (e.deltaMode === 0 && Math.abs(e.deltaY) < 40 && !animating) return;
-            if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-            if (document.body.classList.contains('kinetic-menu-open')) return;
-            if (canScrollInside(e.target, e.deltaY, e.deltaX)) return;
-
-            e.preventDefault();
-            var delta = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? window.innerHeight : 1);
-            if (!animating) {
-                target = window.scrollY;
-                current = window.scrollY;
-            }
-            target = clamp(target + delta, 0, maxScroll());
-            if (!animating) {
-                animating = true;
-                window.requestAnimationFrame(step);
-            }
-        }, { passive: false });
-
-        window.addEventListener('scroll', function () {
-            if (!animating) {
-                target = window.scrollY;
-                current = window.scrollY;
-            }
-        }, { passive: true });
-    }
-
     function init() {
         initScrollReveals();
         initImageReveal();
@@ -441,7 +371,6 @@
         initCreations();
         initGestes();
         initCursorGlow();
-        initSmoothScroll();
         window.addEventListener('scroll', requestScrollTasks, { passive: true });
         window.addEventListener('resize', requestScrollTasks, { passive: true });
         requestScrollTasks();
