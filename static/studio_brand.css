@@ -1,4 +1,4 @@
-/* Shepiitko Studio wordmark in the admin header (every admin page). */
+/* Admin header on every page: the shop (Mimosa Atelier) large, the studio small. */
 #header #site-name a.studio-brand {
     display: inline-flex;
     align-items: baseline;
@@ -16,7 +16,7 @@
     color: #b8901d;
 }
 
-#header #site-name .studio-brand__project {
+#header #site-name .studio-brand__studio {
     margin-left: 0.7em;
     padding-left: 0.8em;
     border-left: 1px solid #ddd4c4;
@@ -34,7 +34,7 @@ body.studio-home #header {
 }
 
 @media (max-width: 640px) {
-    #header #site-name .studio-brand__project {
+    #header #site-name .studio-brand__studio {
         display: none;
     }
 }

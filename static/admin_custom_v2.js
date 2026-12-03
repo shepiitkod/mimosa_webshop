@@ -102,6 +102,8 @@ function initMimosaAdminGradient() {
 }
 
 function initProductFramingEditor() {
+    // The simplified product form (product_form.js) handles photos itself.
+    if (document.body.classList.contains('studio-product')) return;
     var imageFields = [
         { name: 'image',   label: 'Фото 1', x: 'image_focal_x',   y: 'image_focal_y'   },
         { name: 'image_2', label: 'Фото 2', x: 'image_2_focal_x', y: 'image_2_focal_y' },

@@ -1,16 +1,8 @@
 /*
-  Shepiitko Studio — admin home.
+  Mimosa Atelier admin home (Shepiitko Studio).
   Paper and ink, one serif, one grotesk, a single accent used sparingly.
-
-  Timeline (first visit of the browser session, html.studio-intro):
-    0.25s  "Shepiitko" rises letter by letter out of the dark
-    0.80s  "Studio" follows in italic
-    1.10s  a hairline draws under the mark, the caption fades in
-    2.20s  the dark screen lifts like a curtain
-    2.45s  greeting rises line by line, then today's figures
-  Later visits skip the dark screen: greeting and figures rise at once.
-  Click or any key skips the intro; prefers-reduced-motion shows the
-  final state with no movement.
+  On load the greeting rises line by line, then today's figures; the
+  numbers count up. prefers-reduced-motion shows the final state.
 */
 
 body.studio-home {
@@ -27,21 +19,12 @@ body.studio-home {
     --serif: "Cormorant Garamond", "Times New Roman", serif;
     --sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
     --d: 0s; /* when the dashboard starts to appear */
 
     background: var(--paper) !important;
     background-image: none !important;
     color: var(--ink) !important;
     font-family: var(--sans);
-}
-
-html.studio-intro body.studio-home {
-    --d: 2.45s;
-}
-
-html.studio-skip body.studio-home {
-    --d: 0s;
 }
 
 body.studio-home #main,
@@ -55,95 +38,6 @@ body.studio-home #content {
     margin: 0 auto;
     padding: clamp(28px, 5vw, 64px) clamp(16px, 4vw, 40px) 72px !important;
     float: none;
-}
-
-/* ==========================================================================
-   Intro screen
-   ========================================================================== */
-
-.studio-intro-screen {
-    display: none;
-}
-
-html.studio-intro .studio-intro-screen {
-    position: fixed;
-    inset: 0;
-    z-index: 10000;
-    display: grid;
-    place-items: center;
-    background: var(--ink);
-    color: #f1ebdf;
-    animation: studio-curtain 0.95s var(--ease-curtain) 2.2s forwards;
-}
-
-html.studio-intro.studio-skip .studio-intro-screen {
-    animation: studio-fade-out 0.35s ease forwards;
-}
-
-.studio-intro-screen__inner {
-    display: grid;
-    justify-items: center;
-    padding: 0 24px;
-    text-align: center;
-}
-
-.studio-intro-screen__mark {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0 0.22em;
-    margin: 0;
-    font-family: var(--serif);
-    font-size: clamp(56px, 11vw, 148px);
-    font-weight: 300;
-    line-height: 1;
-    letter-spacing: -0.01em;
-}
-
-.studio-intro-screen__word {
-    display: inline-flex;
-}
-
-.studio-ch {
-    display: inline-block;
-    overflow: hidden;
-    padding-bottom: 0.08em;
-}
-
-.studio-ch > span {
-    display: inline-block;
-    transform: translateY(105%);
-    animation: studio-rise 0.9s var(--ease-out) calc(0.25s + var(--i) * 0.045s) forwards;
-}
-
-.studio-intro-screen__studio {
-    font-style: italic;
-    color: var(--accent-on-dark);
-    opacity: 0;
-    transform: translateY(0.25em);
-    animation: studio-fade-up 0.9s var(--ease-out) 0.8s forwards;
-}
-
-.studio-intro-screen__rule {
-    display: block;
-    width: min(420px, 70vw);
-    height: 1px;
-    margin: clamp(18px, 3vw, 30px) 0 16px;
-    background: rgba(241, 235, 223, 0.45);
-    transform: scaleX(0);
-    animation: studio-draw 0.7s var(--ease-out) 1.1s forwards;
-}
-
-.studio-intro-screen__caption {
-    margin: 0;
-    font-family: var(--sans);
-    font-size: 12px;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: rgba(241, 235, 223, 0.62);
-    opacity: 0;
-    animation: studio-fade 0.8s ease 1.35s forwards;
 }
 
 /* ==========================================================================
@@ -412,18 +306,6 @@ body.studio-home .studio-app__models .studio-app__add:hover {
 
 @keyframes studio-fade-up {
     to { opacity: 1; transform: none; }
-}
-
-@keyframes studio-draw {
-    to { transform: scaleX(1); }
-}
-
-@keyframes studio-curtain {
-    to { transform: translateY(-100%); visibility: hidden; }
-}
-
-@keyframes studio-fade-out {
-    to { opacity: 0; visibility: hidden; }
 }
 
 /* ==========================================================================

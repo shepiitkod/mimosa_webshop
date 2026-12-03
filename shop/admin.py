@@ -1,3 +1,4 @@
+import os
 from decimal import Decimal
 
 from django import forms
@@ -10,8 +11,8 @@ from . import shipping
 from .emails import send_order_status_update_email
 from .models import CartItem, ContestEntry, NewsletterUser, Order, OrderItem, Product
 
-admin.site.site_header = "Shepiitko Studio"
-admin.site.site_title = "Shepiitko Studio"
+admin.site.site_header = "Mimosa Atelier"
+admin.site.site_title = "Mimosa Atelier · Shepiitko Studio"
 admin.site.index_title = "Mimosa Atelier"
 
 FRAMING_FIELDS = (
@@ -69,143 +70,183 @@ def _payment_state(order):
     return "Awaiting Stripe payment"
 
 
+PRODUCT_CATEGORY_LABELS = (
+    (Product.CATEGORY_SCENTED, "Ароматические свечи"),
+    (Product.CATEGORY_BENTO, "Бенто-свечи"),
+    (Product.CATEGORY_DECORATIVE, "Декоративные свечи"),
+    (Product.CATEGORY_CEREMONY, "Свечи для церемоний"),
+    (Product.CATEGORY_GIFTS, "Подарочные наборы"),
+    (Product.CATEGORY_SACHETS, "Гипсовые саше"),
+)
+
+PRODUCT_LABELS = {
+    "title": "Название",
+    "price": "Цена, €",
+    "category": "Категория",
+    "stock": "В наличии, шт.",
+    "image": "Главное фото",
+    "image_2": "Фото 2",
+    "image_3": "Фото 3",
+    "description": "Описание",
+    "scent": "Аромат",
+    "burn_time": "Время горения",
+    "weight": "Вес (на странице товара)",
+    "wick": "Фитиль",
+    "wax_type": "Воск",
+    "composition": "Состав",
+    "form_capacity": "Объём / форма",
+    "weight_grams": "Вес для доставки, г",
+    "hs_code": "Таможенный код (HS)",
+}
+
+PRODUCT_PLACEHOLDERS = {
+    "title": "Например: Свеча «Пион»",
+    "price": "24.90",
+    "description": "Пара предложений о товаре. Переводы на другие языки сделаются сами.",
+    "scent": "Пион и белый мускус",
+    "burn_time": "≈ 40 часов",
+    "weight": "200 г",
+}
+
+
+def _media_upload_problem():
+    """Why photos can't be stored right now, or '' when uploads work."""
+    from django.conf import settings
+
+    if getattr(settings, "USE_CLOUDINARY_MEDIA", False) and not (
+        getattr(settings, "CLOUDINARY_API_SECRET", "") or os.getenv("CLOUDINARY_URL")
+    ):
+        return (
+            "Фото сейчас не может сохраниться: в настройках Vercel не задан "
+            "секретный ключ Cloudinary (CLOUDINARY_API_SECRET)."
+        )
+    return ""
+
+
 class ProductAdminForm(forms.ModelForm):
     class Meta:
         model = Product
         fields = "__all__"
         widgets = {
-            field_name: forms.HiddenInput(
-                attrs={
-                    "class": "mimosa-framing-value",
-                    "data-mimosa-framing-field": field_name,
-                }
-            )
-            for field_name in FRAMING_FIELDS
+            **{
+                field_name: forms.HiddenInput(
+                    attrs={
+                        "class": "mimosa-framing-value",
+                        "data-mimosa-framing-field": field_name,
+                    }
+                )
+                for field_name in FRAMING_FIELDS
+            },
+            "description": forms.Textarea(attrs={"rows": 5}),
+            "image": forms.ClearableFileInput(attrs={"accept": "image/*"}),
+            "image_2": forms.ClearableFileInput(attrs={"accept": "image/*"}),
+            "image_3": forms.ClearableFileInput(attrs={"accept": "image/*"}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, label in PRODUCT_LABELS.items():
+            if name in self.fields:
+                self.fields[name].label = label
+        for name, text in PRODUCT_PLACEHOLDERS.items():
+            if name in self.fields:
+                self.fields[name].widget.attrs.setdefault("placeholder", text)
+        for name in ("weight", "weight_grams"):
+            if name in self.fields:
+                self.fields[name].help_text = ""
+
+        # A product can be saved with just a name, a price, a category and a photo.
+        self.fields["description"].required = False
+
+        choices = list(PRODUCT_CATEGORY_LABELS)
+        current = getattr(self.instance, "category", "")
+        if current and current not in dict(choices):
+            choices.append((current, dict(Product.CATEGORY_CHOICES).get(current, current)))
+        self.fields["category"].choices = choices
+
+        if not self.instance.pk:
+            self.fields["stock"].initial = 1
+
+        self.fields["image"].error_messages["required"] = "Добавьте хотя бы одно фото."
+        for name in ("image", "image_2", "image_3"):
+            self.fields[name].error_messages["invalid_image"] = (
+                "Этот файл не читается как фото. Сохраните его как JPG или PNG и попробуйте ещё раз."
+            )
+
+    def clean_description(self):
+        return self.cleaned_data.get("description") or ""
+
+    def clean(self):
+        cleaned = super().clean()
+        new_files = [name for name in ("image", "image_2", "image_3") if name in self.files]
+        problem = _media_upload_problem()
+        if new_files and problem:
+            raise forms.ValidationError(problem)
+        return cleaned
 
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     form = ProductAdminForm
     change_form_template = "admin/shop/product/change_form.html"
+    save_on_top = False
 
     class Media:
-        css = {"all": ("admin_custom_v2.css", "image-cropper.css")}
-        js = ("image-cropper.js", "admin_custom_v2.js")
+        css = {"all": ("admin_custom_v2.css", "product_form.css")}
+        js = ("product_form.js",)
 
-    list_display = (
-        "id",
-        "title",
-        "category",
-        "hs_code",
-        "price",
-        "stock",
-        "image_preview",
-    )
+    list_display = ("thumbnail", "title", "category_label", "price", "stock")
+    list_display_links = ("thumbnail", "title")
+    list_editable = ("price", "stock")
     list_filter = ("category",)
-    search_fields = (
-        "title",
-        "description",
-        "category",
-        "hs_code",
-        "composition",
-        "wax_type",
-        "scent",
-        "wick",
-    )
+    list_per_page = 50
+    ordering = ("-id",)
+    search_fields = ("title", "description", "scent")
 
     fieldsets = (
+        ("Товар", {"fields": ("title", "price", "category", "stock")}),
         (
-            "Basic",
+            "Фото",
             {
-                "fields": (
-                    "title",
-                    "description",
-                    "category",
-                    "hs_code",
-                    "price",
-                    "stock",
-                )
+                "fields": ("image", "image_2", "image_3", *FRAMING_FIELDS),
+                "description": "Первое фото — главное. Нажмите на квадрат или перетащите фото. "
+                "Большие фото уменьшаются автоматически.",
             },
         ),
+        ("Описание", {"fields": ("description",)}),
         (
-            "Gallery (up to 3 photos)",
+            "Подробнее — можно не заполнять",
             {
-                "fields": (
-                    "image",
-                    "image_preview",
-                    "image_2",
-                    "image_2_preview",
-                    "image_3",
-                    "image_3_preview",
-                    "image_focal_x",
-                    "image_focal_y",
-                    "image_2_focal_x",
-                    "image_2_focal_y",
-                    "image_3_focal_x",
-                    "image_3_focal_y",
-                )
-            },
-        ),
-        (
-            "Product Parameters",
-            {
+                "classes": ("collapse",),
                 "fields": (
                     "scent",
-                    "wick",
                     "burn_time",
+                    "weight",
+                    "wick",
+                    "wax_type",
                     "composition",
                     "form_capacity",
-                    "wax_type",
+                    "weight_grams",
+                    "hs_code",
                 ),
             },
         ),
     )
-    readonly_fields = ("image_preview", "image_2_preview", "image_3_preview")
 
-    def image_preview(self, obj):
+    @admin.display(description="Фото")
+    def thumbnail(self, obj):
         if obj.image:
             return format_html(
-                '<img src="{}" style="width: 96px; height: 120px; object-fit: cover; object-position: {}; border-radius: 8px;" />',
+                '<img src="{}" alt="" style="width:56px;height:70px;object-fit:cover;object-position:{};border-radius:6px;display:block;" />',
                 obj.image.url,
                 obj.image_object_position,
             )
-        return "No image"
+        return "—"
 
-    image_preview.short_description = "Image Preview"
-
-    def image_2_preview(self, obj):
-        if obj.image_2:
-            return format_html(
-                '<img src="{}" style="width: 96px; height: 120px; object-fit: cover; object-position: {}; border-radius: 8px;" />',
-                obj.image_2.url,
-                obj.image_2_object_position,
-            )
-        return "No image"
-
-    image_2_preview.short_description = "Image 2 Preview"
-
-    def image_3_preview(self, obj):
-        if obj.image_3:
-            return format_html(
-                '<img src="{}" style="width: 96px; height: 120px; object-fit: cover; object-position: {}; border-radius: 8px;" />',
-                obj.image_3.url,
-                obj.image_3_object_position,
-            )
-        return "No image"
-
-    image_3_preview.short_description = "Image 3 Preview"
-
-    def image_4_preview(self, obj):
-        if obj.image_4:
-            return format_html(
-                '<img src="{}" style="width: 96px; height: 120px; object-fit: cover; object-position: {}; border-radius: 8px;" />',
-                obj.image_4.url,
-                obj.image_4_object_position,
-            )
-        return "No image"
-
-    image_4_preview.short_description = "Image 4 Preview"
+    @admin.display(description="Категория", ordering="category")
+    def category_label(self, obj):
+        labels = dict(PRODUCT_CATEGORY_LABELS)
+        return labels.get(obj.category, obj.category_display_name)
 
 
 class OrderItemInline(admin.TabularInline):

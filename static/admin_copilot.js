@@ -907,10 +907,7 @@
     progress.style.display = "none";
 
     // Insert button + progress right above the description textarea
-    const container =
-      descField.closest(".form-row") ||
-      descField.closest("p") ||
-      descField.parentNode;
+    const container = descField.parentNode;
     container.insertBefore(progress, descField);
     container.insertBefore(btn, descField);
 

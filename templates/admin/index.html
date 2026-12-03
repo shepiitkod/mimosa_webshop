@@ -5,23 +5,12 @@
 
 {% block extrastyle %}
 {{ block.super }}
-<link rel="stylesheet" href="{% static 'studio_home.css' %}?v=20261203a">
+<link rel="stylesheet" href="{% static 'studio_home.css' %}?v=20261203b">
 {% endblock %}
 
 {% block extrahead %}
 {{ block.super }}
-{# Decide before the first paint whether the intro plays, so the dashboard never flashes first. #}
-<script>
-(function () {
-    try {
-        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!reduce && !sessionStorage.getItem('studio-intro-seen')) {
-            document.documentElement.classList.add('studio-intro');
-        }
-    } catch (e) {}
-})();
-</script>
-<script src="{% static 'studio_home.js' %}?v=20261203a" defer></script>
+<script src="{% static 'studio_home.js' %}?v=20261203b" defer></script>
 {% endblock %}
 
 {% block breadcrumbs %}{% endblock %}
@@ -29,17 +18,6 @@
 {% block content_title %}{% endblock %}
 
 {% block content %}
-<div class="studio-intro-screen" aria-hidden="true">
-    <div class="studio-intro-screen__inner">
-        <p class="studio-intro-screen__mark">
-            <span class="studio-intro-screen__word">{% for ch in "Shepiitko" %}<span class="studio-ch" style="--i: {{ forloop.counter0 }}"><span>{{ ch }}</span></span>{% endfor %}</span>
-            <span class="studio-intro-screen__studio">Studio</span>
-        </p>
-        <span class="studio-intro-screen__rule"></span>
-        <p class="studio-intro-screen__caption">Mimosa Atelier · рабочее пространство</p>
-    </div>
-</div>
-
 <div class="studio">
     <header class="studio-hello">
         <p class="studio-hello__date">{{ studio_date }}</p>

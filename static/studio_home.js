@@ -1,19 +1,14 @@
 /*
   Shepiitko Studio — admin home.
-  The intro and reveals are pure CSS (studio_home.css); this file only
-  remembers that the intro was seen, lets a click or key skip it, and counts
-  today's figures up once they appear.
+  The reveals are pure CSS (studio_home.css); this file counts today's
+  figures up once they appear.
 */
 (function () {
     'use strict';
 
-    var root = document.documentElement;
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var intro = root.classList.contains('studio-intro');
-    var INTRO_MS = 2450;   // matches --d in the CSS
     var FIGURES_MS = 450;  // first figure starts rising after the greeting
     var counted = false;
-    var timer = 0;
 
     function format(value, decimals) {
         var fixed = value.toFixed(decimals);
@@ -49,27 +44,8 @@
         });
     }
 
-    function finishIntro() {
-        try { sessionStorage.setItem('studio-intro-seen', '1'); } catch (e) {}
-    }
-
-    function skip() {
-        if (!intro || root.classList.contains('studio-skip')) return;
-        root.classList.add('studio-skip');
-        window.clearTimeout(timer);
-        timer = window.setTimeout(countUp, FIGURES_MS);
-        finishIntro();
-    }
-
     function init() {
-        if (intro) {
-            finishIntro();
-            timer = window.setTimeout(countUp, INTRO_MS + FIGURES_MS);
-            document.addEventListener('pointerdown', skip, { once: true });
-            document.addEventListener('keydown', skip, { once: true });
-        } else {
-            timer = window.setTimeout(countUp, FIGURES_MS);
-        }
+        window.setTimeout(countUp, FIGURES_MS);
     }
 
     if (document.readyState === 'loading') {
