@@ -4,17 +4,21 @@
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
 
 {% block branding %}
-<h1 id="site-name"><a href="{% url 'admin:index' %}">{{ site_header|default:_('Django administration') }}</a></h1>
+<h1 id="site-name"><a class="studio-brand" href="{% url 'admin:index' %}">Shepiitko <em>Studio</em><span class="studio-brand__project">Mimosa Atelier</span></a></h1>
 {% endblock %}
 
 {% block extrastyle %}
 {{ block.super }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap">
 <link rel="stylesheet" href="{% static 'admin_custom_v2.css' %}?v=20260603-live-gradient">
 <link rel="stylesheet" href="{% static 'admin_copilot.css' %}?v=20260603-copilot-context">
+<link rel="stylesheet" href="{% static 'studio_brand.css' %}?v=20261203a">
 {% endblock %}
 
 {% block extrahead %}
 {{ block.super }}
-<script src="{% static 'admin_custom_v2.js' %}?v=20260603-live-gradient" defer></script>
+<script src="{% static 'admin_custom_v2.js' %}?v=20261203a" defer></script>
 <script src="{% static 'admin_copilot.js' %}?v=20260603-copilot-context" defer></script>
 {% endblock %}

@@ -10,6 +10,10 @@ from . import shipping
 from .emails import send_order_status_update_email
 from .models import CartItem, ContestEntry, NewsletterUser, Order, OrderItem, Product
 
+admin.site.site_header = "Shepiitko Studio"
+admin.site.site_title = "Shepiitko Studio"
+admin.site.index_title = "Mimosa Atelier"
+
 FRAMING_FIELDS = (
     "image_focal_x",
     "image_focal_y",

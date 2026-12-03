@@ -261,3 +261,22 @@ class NewsletterUser(models.Model):
 
     def __str__(self):
         return self.email
+
+
+class DailyVisitor(models.Model):
+    """One row per anonymous visitor per day, for the admin's visitor count.
+
+    `visitor` is a salted hash of IP + user agent + day: no cookie is set and
+    no IP is stored, and the hash cannot be linked across days.
+    """
+
+    day = models.DateField(db_index=True)
+    visitor = models.CharField(max_length=32)
+
+    class Meta:
+        unique_together = ("day", "visitor")
+        verbose_name = "посетитель за день"
+        verbose_name_plural = "посетители по дням"
+
+    def __str__(self):
+        return f"{self.day} {self.visitor[:8]}"

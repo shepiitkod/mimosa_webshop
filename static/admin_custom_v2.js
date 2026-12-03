@@ -469,6 +469,8 @@ function escapeHtml(value) {
 function enhanceMimosaAdminUi() {
     const content = document.getElementById('content');
     if (!content || document.querySelector('.mimosa-admin-hero')) return;
+    // The Shepiitko Studio home has its own greeting.
+    if (document.body.classList.contains('studio-home')) return;
 
     const title = content.querySelector('h1');
     if (!title) return;
@@ -480,7 +482,7 @@ function enhanceMimosaAdminUi() {
         '  <p class="mimosa-admin-kicker">Mimosa Atelier</p>',
         '  <h1>' + escapeHtml(title.textContent.trim()) + '</h1>',
         '</div>',
-        '<div class="mimosa-admin-badge">Admin Studio</div>',
+        '<div class="mimosa-admin-badge">Shepiitko Studio</div>',
     ].join('');
 
     title.replaceWith(hero);
