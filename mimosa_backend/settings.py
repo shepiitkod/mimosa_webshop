@@ -259,7 +259,8 @@ SITE_URL = os.getenv("SITE_URL", "https://mimosa-atelier.com").rstrip("/")
 
 STRIPE_PUBLISHABLE_KEY = os.getenv("STRIPE_PUBLISHABLE_KEY")
 STRIPE_PUBLIC_KEY = STRIPE_PUBLISHABLE_KEY
-STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
+# SECRET_STRIPE_FULL is the name the key was saved under in Vercel.
+STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY") or os.getenv("SECRET_STRIPE_FULL")
 STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
