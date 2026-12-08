@@ -91,7 +91,7 @@ class PaymentSyncTests(TestCase):
 				create_kwargs.get('success_url'),
 				'https://mimosa-atelier.com/success/?session_id={CHECKOUT_SESSION_ID}',
 			)
-			self.assertEqual(create_kwargs.get('cancel_url'), 'https://mimosa-atelier.com/cart/')
+			self.assertEqual(create_kwargs.get('cancel_url'), 'https://mimosa-atelier.com/cancel/')
 
 		self.assertEqual(response.status_code, 302)
 		self.assertIn('checkout.stripe.com', response.url)
@@ -103,6 +103,7 @@ class PaymentSyncTests(TestCase):
 			retrieve_mock.return_value = {
 				'metadata': {'order_id': str(created_order.id)},
 				'client_reference_id': str(created_order.id),
+				'payment_status': 'paid',
 				'amount_total': 1000,
 			}
 			success_response = self.client.get(reverse('shop:success'), {'session_id': 'cs_test_mock'})
@@ -119,6 +120,7 @@ class PaymentSyncTests(TestCase):
 			retrieve_mock.return_value = {
 				'metadata': {'order_id': str(self.order.id)},
 				'client_reference_id': str(self.order.id),
+				'payment_status': 'paid',
 				'amount_total': 1125,
 			}
 			response = self.client.get(reverse('shop:success'), {'session_id': 'cs_test_123'})

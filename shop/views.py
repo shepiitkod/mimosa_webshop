@@ -467,7 +467,11 @@ def _mark_order_paid_from_checkout_session(session_id: str) -> bool:
     except Exception:
         return False
 
-    metadata = session_data.get("metadata", {}) if hasattr(session_data, "get") else {}
+    if not hasattr(session_data, "get") or session_data.get("payment_status") != "paid":
+        # Opening /success/?session_id=... must not mark an unpaid order as paid.
+        return False
+
+    metadata = session_data.get("metadata", {})
     order_id = metadata.get("order_id") if metadata else None
     if not order_id and hasattr(session_data, "get"):
         order_id = session_data.get("client_reference_id")
@@ -1152,38 +1156,16 @@ def create_order_from_product(request):
             {"error": "Quantity must be greater than zero."}, status=400
         )
 
-    raw_price = payload.get("price")
-    try:
-        price = Decimal(str(raw_price)).quantize(Decimal("0.01"))
-    except (InvalidOperation, TypeError):
-        return JsonResponse({"error": "Price must be a valid number."}, status=400)
-    if price <= 0:
-        return JsonResponse({"error": "Price must be greater than zero."}, status=400)
-
-    category = (
-        payload.get("category") or Product.CATEGORY_SCENTED
-    ).strip() or Product.CATEGORY_SCENTED
-    allowed_categories = {value for value, _label in Product.CATEGORY_CHOICES}
-    if category not in allowed_categories:
-        category = Product.CATEGORY_SCENTED
-    description = (
-        payload.get("description") or "Product from storefront"
-    ).strip() or "Product from storefront"
     selected_color_name = str(payload.get("selected_color_name") or "").strip()[:80]
     selected_color_hex = _clean_color_hex(str(payload.get("selected_color_hex") or ""))
 
-    with transaction.atomic():
-        product, _ = Product.objects.get_or_create(
-            title=title,
-            defaults={
-                "description": description,
-                "price": price,
-                "category": category,
-                "stock": 0,
-                "image": payload.get("image") or "products/placeholder.jpg",
-            },
-        )
+    # Only real catalogue products can be ordered, at the catalogue price —
+    # never a title/price supplied by the browser.
+    product = Product.objects.filter(title=title).first()
+    if product is None:
+        return JsonResponse({"error": "Unknown product."}, status=404)
 
+    with transaction.atomic():
         price_at_purchase = product.price
         total_amount = (price_at_purchase * quantity).quantize(Decimal("0.01"))
         order = Order.objects.create(
