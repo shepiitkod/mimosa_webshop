@@ -1116,7 +1116,7 @@ main h2.nouveautes__title {
     position: relative;
     height: min(calc(100svh - 190px), 760px);
     min-height: 480px;
-    aspect-ratio: 2 / 3;
+    aspect-ratio: 850 / 1280;
     max-width: 100%;
 }
 
@@ -1124,7 +1124,7 @@ main h2.nouveautes__title {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    border-radius: 999px 999px var(--radius-md) var(--radius-md);
+    border-radius: var(--radius-md);
     box-shadow: var(--shadow-lift);
     background: var(--paper-deep);
 }
@@ -1298,32 +1298,29 @@ main h2.nouveautes__title {
     }
 }
 
-/* Phone: the photo fills the screen and the text sits on a paper fade. */
+/* Phone: the poster on top, the text below. */
 @media (max-width: 767px) {
     .lumiere {
         display: flex;
         flex-direction: column;
-        justify-content: flex-end;
-        min-height: max(560px, calc(100svh - 104px));
+        justify-content: flex-start;
+        min-height: 0;
         padding: 0 20px 36px;
     }
 
+    /* The poster has its own headline: show it whole, above the text. */
     .lumiere__media {
-        position: absolute;
-        inset: 0;
         display: block;
-        container-type: size;
-        overflow: hidden;
+        align-self: stretch;
+        margin: 0 -20px 24px;
     }
 
     .lumiere__frame {
-        --fw: max(140cqw, 92cqh);
-        position: absolute;
-        width: var(--fw);
+        position: relative;
+        width: 100%;
         height: auto;
+        min-height: 0;
         max-width: none;
-        left: calc(50% - var(--fw) * 0.543);
-        top: calc(25% - var(--fw) * 1.5 * 0.504);
     }
 
     .lumiere__photo {
@@ -1332,11 +1329,10 @@ main h2.nouveautes__title {
     }
 
     .lumiere__content {
-        padding-top: 120px;
-        margin: 0 -20px -36px;
-        padding: 96px 20px 32px;
+        margin: 0;
+        padding: 0;
         max-width: none;
-        background: linear-gradient(to top, var(--paper) 58%, rgba(248, 244, 237, 0.75) 80%, rgba(248, 244, 237, 0));
+        background: none;
     }
 
     .lumiere__eyebrow {
