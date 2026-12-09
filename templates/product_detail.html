@@ -1,17 +1,11 @@
-{% load static product_media %}
+{% load seo static product_media %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ product.title }} - MIMOSA Atelier</title>
-    <meta name="description" content="{{ product.description|truncatechars:155 }}">
-    <meta property="og:title" content="{{ product.title }} - MIMOSA Atelier">
-    <meta property="og:description" content="{{ product.description|truncatechars:155 }}">
-    <meta property="og:image" content="{{ product.image.url }}">
-    <meta property="og:type" content="product">
-    <link rel="canonical" href="{% url 'shop:product_detail' product.id canonical_slug %}">
-    {% include 'includes/head_assets.html' %}
+    {% seo_head 'product' product=product %}
+        {% include 'includes/head_assets.html' %}
     <style>
         .main-image { position: relative; cursor: crosshair; }
         .zoom-lens {

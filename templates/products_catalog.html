@@ -1,10 +1,10 @@
-{% load static product_media %}
+{% load seo static product_media %}
 <!doctype html>
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>MIMOSA | Products Catalog</title>
+        {% seo_head 'catalog' category=active_category %}
         {% include 'includes/head_assets.html' with page_css='catalog.css' %}
     </head>
     <body class="catalog-page">

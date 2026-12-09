@@ -1,14 +1,10 @@
-{% load static product_media %}
+{% load seo static product_media %}
 <!doctype html>
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Plaster Scented Sachets — MIMOSA Atelier</title>
-        <meta
-            name="description"
-            content="Discover MIMOSA Atelier's new plaster scented sachets — handcrafted decorative fragrance pieces in four scents from the South of France: Mimosa, Rose, Poppy, and Lavender."
-        />
+        {% seo_head 'sachets' %}
         {% include 'includes/head_assets.html' with page_css='catalog.css' page_css_2='sachets.css' %}
     </head>
     <body class="sachets-page">

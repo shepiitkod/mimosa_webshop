@@ -787,7 +787,7 @@
                                 {% endif %}
                                 <div class="pd-item-info">
                                     <a
-                                        href="{% url 'shop:product_detail' item.product.id item.product.title|slugify %}"
+                                        href="{% url 'shop:product_detail' item.product.id item.product.slug %}"
                                         class="pd-item-name"
                                         >{{ item.product.title }}</a
                                     >

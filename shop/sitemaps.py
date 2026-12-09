@@ -1,45 +1,59 @@
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
-from django.utils.text import slugify
 
 from .models import Product
 
+CATEGORY_SLUGS = (
+    "scented-candles",
+    "bento-candles",
+    "decorative-candles",
+    "ceremony-candles",
+)
+
 
 class StaticViewSitemap(Sitemap):
-    priority = 1.0
-    changefreq = 'monthly'
+    protocol = "https"
+    changefreq = "weekly"
 
     def items(self):
-        return ['shop:home', 'shop:about', 'shop:contact', 'shop:product_sachets']
+        return [
+            "shop:home",
+            "shop:products",
+            "shop:product_sachets",
+            "shop:seconde_vie",
+            "shop:about",
+            "shop:contact",
+        ]
 
     def location(self, item):
         return reverse(item)
 
+    def priority(self, item):
+        return {"shop:home": 1.0, "shop:products": 0.9}.get(item, 0.6)
+
 
 class CategorySitemap(Sitemap):
+    protocol = "https"
     priority = 0.8
-    changefreq = 'weekly'
+    changefreq = "weekly"
 
     def items(self):
-        return [
-            'gift-collections',
-            'bento-candles',
-            'scented-candles',
-        ]
+        return list(CATEGORY_SLUGS)
 
     def location(self, item):
-        return reverse('shop:products_by_category', kwargs={'category_slug': item})
+        return reverse("shop:products_by_category", kwargs={"category_slug": item})
 
 
 class ProductSitemap(Sitemap):
-    changefreq = 'weekly'
+    protocol = "https"
+    changefreq = "weekly"
     priority = 0.9
 
     def items(self):
-        return Product.objects.filter(stock__gt=0).order_by('id')
+        return Product.objects.order_by("id")
 
     def location(self, obj):
-        return reverse('shop:product_detail', kwargs={
-            'product_id': obj.id,
-            'slug': slugify(obj.title),
-        })
+        return reverse(
+            "shop:product_detail",
+            kwargs={"product_id": obj.id, "slug": obj.slug},
+        )

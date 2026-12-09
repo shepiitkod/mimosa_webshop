@@ -1,14 +1,10 @@
-{% load static %}
+{% load seo static %}
 <!doctype html>
 <html lang="fr">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Seconde vie pour vos bougies — MIMOSA Atelier</title>
-        <meta
-            name="description"
-            content="Donnez une seconde vie à vos contenants de bougies préférés grâce au service de rechargement artisanal MIMOSA Atelier. Cire de soja naturelle, parfums de Provence."
-        />
+        {% seo_head 'seconde_vie' %}
         {% include 'includes/head_assets.html' with page_css='seconde_vie.css' %}
     </head>
     <body class="seconde-vie-page">

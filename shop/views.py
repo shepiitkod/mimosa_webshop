@@ -841,7 +841,7 @@ def products_catalog_view(request, category_slug=None):
 @require_GET
 def product_detail_view(request, product_id, slug=None):
     product = get_object_or_404(Product, id=product_id)
-    canonical_slug = slugify(product.title)
+    canonical_slug = product.slug
     if slug != canonical_slug:
         return redirect(
             "shop:product_detail", product_id=product.id, slug=canonical_slug

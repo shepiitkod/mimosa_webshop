@@ -1,0 +1,18 @@
+<title>{{ title }}</title>
+<meta name="description" content="{{ description }}" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href="{{ canonical }}" />
+<meta property="og:site_name" content="{{ brand }}" />
+<meta property="og:locale" content="fr_FR" />
+<meta property="og:type" content="{{ og_type }}" />
+<meta property="og:title" content="{{ title }}" />
+<meta property="og:description" content="{{ description }}" />
+<meta property="og:url" content="{{ canonical }}" />
+<meta property="og:image" content="{{ image }}" />
+{% if product %}<meta property="product:price:amount" content="{{ product.price|stringformat:'.2f' }}" />
+<meta property="product:price:currency" content="EUR" />{% endif %}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="{{ title }}" />
+<meta name="twitter:description" content="{{ description }}" />
+<meta name="twitter:image" content="{{ image }}" />
+<script type="application/ld+json">{{ json_ld }}</script>

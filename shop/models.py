@@ -5,6 +5,21 @@ from django.utils import timezone
 
 IMAGE_FOCAL_POINT_VALIDATORS = [MinValueValidator(0), MaxValueValidator(100)]
 
+_CYRILLIC = dict(zip(
+    "абвгдеёжзийклмнопрстуфхцчшщъыьэюяіїєґ",
+    ["a", "b", "v", "g", "d", "e", "e", "zh", "z", "i", "y", "k", "l", "m", "n", "o",
+     "p", "r", "s", "t", "u", "f", "kh", "ts", "ch", "sh", "shch", "", "y", "", "e",
+     "yu", "ya", "i", "yi", "ye", "g"],
+))
+
+
+def product_slug(title):
+    """URL slug for a product title; Cyrillic is transliterated so it is never empty."""
+    from django.utils.text import slugify
+
+    latin = "".join(_CYRILLIC.get(ch, ch) for ch in (title or "").lower())
+    return slugify(latin) or "produit"
+
 
 class Product(models.Model):
     CATEGORY_GIFTS = "Gift Collections"
@@ -96,6 +111,10 @@ class Product(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def slug(self):
+        return product_slug(self.title)
 
     def get_i18n_data(self) -> dict:
         from .translation_service import I18N_FIELDS, SUPPORTED_LANGS, _fallback_i18n, _source_payload

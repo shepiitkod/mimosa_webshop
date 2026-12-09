@@ -22,6 +22,7 @@ from django.urls import include, path
 from django.views.generic import TemplateView
 
 from shop import admin_dashboard
+from shop.llms import llms_txt
 from shop.sitemaps import CategorySitemap, ProductSitemap, StaticViewSitemap
 from shop.views import ai_enhance_description, copilot_admin_action
 
@@ -44,6 +45,7 @@ urlpatterns = [
         {'sitemaps': sitemaps},
         name='django.contrib.sitemaps.views.sitemap',
     ),
+    path('llms.txt', llms_txt, name='llms_txt'),
     path(
         'robots.txt',
         TemplateView.as_view(template_name='robots.txt', content_type='text/plain'),
